@@ -6,34 +6,27 @@ import (
 	"os"
 )
 
-var WAYPOINTS = map[rune]uint8{
-	'r': 0,
-	'o': 1,
-	'y': 2,
-	'g': 3,
-	'b': 4,
-	'v': 5,
-}
+var WAYPOINTS = map[rune]int{'r': 0, 'o': 1, 'y': 2, 'g': 3, 'b': 4, 'v': 5}
 
-func distance(from, to uint8) uint {
+func distance(from, to int) int {
 	if from == to {
-		return uint(len(WAYPOINTS))
+		return len(WAYPOINTS)
 	}
 	if from < to {
-		return uint(to - from)
+		return to - from
 	}
 	if from > to {
-		return uint(uint8(len(WAYPOINTS)) - from + to)
+		return len(WAYPOINTS) - from + to
 	}
 	return 0
 }
 
-func runRobot(program string) uint {
-	var pos uint = 0
+func runRobot(program string) int {
+	var pos int = 0
 	fmt.Printf("running robot %s\n", program)
 	for _, step := range program {
 		nextWaypoint := WAYPOINTS[step]
-		nextPos := distance(uint8(pos%uint(len(WAYPOINTS))), nextWaypoint)
+		nextPos := distance(pos%len(WAYPOINTS), nextWaypoint)
 		fmt.Printf("%c - %d -> %d\n", step, pos, nextPos)
 		pos += nextPos
 	}
@@ -60,7 +53,7 @@ func readProgram(file string) string {
 }
 
 func rearrange(program string) string {
-	var pos uint = 0
+	var pos int = 0
 	var ret []rune
 	steps := make(map[rune]int)
 	for _, step := range program {
@@ -71,7 +64,7 @@ func rearrange(program string) string {
 		// find step that gets us farthest from pos
 		nextStep := findFarthest(pos, steps)
 		ret = append(ret, nextStep)
-		pos += distance(uint8(pos%uint(len(WAYPOINTS))), WAYPOINTS[nextStep])
+		pos += distance(pos%len(WAYPOINTS), WAYPOINTS[nextStep])
 		remainingSteps -= 1
 		steps[nextStep] -= 1
 	}
@@ -80,12 +73,12 @@ func rearrange(program string) string {
 
 }
 
-func findFarthest(pos uint, steps map[rune]int) rune {
+func findFarthest(pos int, steps map[rune]int) rune {
 	var best rune
-	var bestDist uint
+	var bestDist int
 	for step, count := range steps {
 		if count != 0 {
-			curDist := distance(uint8(pos%uint(len(WAYPOINTS))), WAYPOINTS[step])
+			curDist := distance(pos%len(WAYPOINTS), WAYPOINTS[step])
 			if curDist > bestDist {
 				best = step
 				bestDist = curDist
@@ -98,7 +91,5 @@ func findFarthest(pos uint, steps map[rune]int) rune {
 func main() {
 	program := readProgram("input.txt")
 	longerProgram := rearrange(program) // for part 2
-
 	fmt.Println(runRobot(longerProgram))
-
 }

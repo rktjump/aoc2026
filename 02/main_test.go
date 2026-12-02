@@ -7,9 +7,9 @@ import (
 )
 
 func TestRobots(t *testing.T) {
-	assert.Equal(t, uint(11), runRobot("roygbv"))
-	assert.Equal(t, uint(30), runRobot("vbgyor"))
-	assert.Equal(t, uint(35), runRobot("vvvvvv"))
+	assert.Equal(t, 11, runRobot("roygbv"))
+	assert.Equal(t, 30, runRobot("vbgyor"))
+	assert.Equal(t, 35, runRobot("vvvvvv"))
 }
 
 func TestRearrange(t *testing.T) {
@@ -17,10 +17,9 @@ func TestRearrange(t *testing.T) {
 	assert.Equal(t, "rrbbyy", rearrange("rybryb"))
 	// The program vrvbvg could be rearranged into rvvvbg, a total distance of 33.
 	assert.Equal(t, "rvvvbg", rearrange("vrvbvg"))
-	assert.Equal(t, uint(33), runRobot(rearrange("vrvbvg")))
+	assert.Equal(t, 33, runRobot(rearrange("vrvbvg")))
 	// The program groovyyoyo could be rearranged for a total distance of 55.
-	assert.Equal(t, uint(55), runRobot(rearrange("groovyyoyo")))
+	assert.Equal(t, 55, runRobot(rearrange("groovyyoyo")))
 	// The program roygbvroygbvroygbv could be rearranged for a total distance of 103.
-	assert.Equal(t, uint(103), runRobot(rearrange("roygbvroygbvroygbv")))
-
+	assert.Equal(t, 103, runRobot(rearrange("roygbvroygbvroygbv")))
 }
