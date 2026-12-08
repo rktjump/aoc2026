@@ -83,8 +83,8 @@ func ParseOneLine(line string) (string, Expression) {
 	return "", nil
 }
 
-func readSymbolTableFromFile(fn string) SymbolTable {
-	st := SymbolTable{}
+func readLines(fn string) []string {
+	ret := []string{}
 	f, err := os.Open(fn)
 	if err != nil {
 		panic("open")
@@ -96,14 +96,81 @@ func readSymbolTableFromFile(fn string) SymbolTable {
 		if sc.Err() != nil {
 			panic(sc.Err())
 		}
+		ret = append(ret, line)
+	}
+	return ret
+}
+
+func makeSymbolTable(lines []string) SymbolTable {
+	st := SymbolTable{}
+	for _, line := range lines {
 		sym, expr := ParseOneLine(line)
 		st[sym] = expr
 	}
 	return st
 }
 
+func generateZ3Program(lines []string) {
+	consts := map[string]int{}
+	asserts := []string{}
+	for _, line := range lines {
+		sym, expr := ParseOneLine(line)
+		consts[sym]++
+		switch expr := expr.(type) {
+
+		case Value:
+			p := expr.p
+			asserts = append(asserts,
+				fmt.Sprintf("(assert (= %s_x %d))\n",
+					sym, p.x))
+			asserts = append(asserts,
+				fmt.Sprintf("(assert (= %s_y %d))\n",
+					sym, p.y))
+
+		case From:
+			f := expr.From.(Symbol).Name
+			d := expr.Delta
+			consts[f]++
+			asserts = append(asserts,
+				fmt.Sprintf("(assert (= %s_x (+ %d %s_x)))\n",
+					sym, d.x, f))
+			asserts = append(asserts,
+				fmt.Sprintf("(assert (= %s_y (+ %d %s_y)))\n",
+					sym, d.y, f))
+
+		case Between:
+			f := expr.First.(Symbol).Name
+			s := expr.Second.(Symbol).Name
+			consts[f]++
+			consts[s]++
+			asserts = append(asserts,
+				fmt.Sprintf("(assert (= (* 2 %s_x) (+ %s_x %s_x)))\n",
+					sym, f, s))
+			asserts = append(asserts,
+				fmt.Sprintf("(assert (= (* 2 %s_y) (+ %s_y %s_y)))\n",
+					sym, f, s))
+		}
+	}
+
+	fmt.Println("(set-logic QF_LRA)")
+	for c := range consts {
+		fmt.Printf("(declare-const %s_x Real)\n", c)
+		fmt.Printf("(declare-const %s_y Real)\n", c)
+	}
+	for _, a := range asserts {
+		fmt.Print(a)
+	}
+	fmt.Printf("(check-sat)\n")
+	fmt.Printf("(get-model)\n")
+}
+
 func main() {
-	st := readSymbolTableFromFile("input.txt")
+	lines := readLines("input.txt")
+
+	st := makeSymbolTable(lines)
 	shovel := st["SHOVEL"].Evaluate(st)
-	fmt.Println(shovel.p)
+	fmt.Printf("; part1: shovel is at %+v\n", shovel.p)
+
+	// part2
+	generateZ3Program(lines)
 }

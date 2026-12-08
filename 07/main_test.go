@@ -28,7 +28,6 @@ func TestEvaluation(t *testing.T) {
 	assert.Equal(t, Point{4, 5}, st["B"].Evaluate(st).p)
 	assert.Equal(t, Point{5, 6}, st["C"].Evaluate(st).p)
 	assert.Equal(t, Point{3, 6}, st["D"].Evaluate(st).p)
-
 }
 
 func TestExpressions(t *testing.T) {
@@ -55,21 +54,10 @@ func TestExpressions(t *testing.T) {
 }
 
 func TestFullPath(t *testing.T) {
-	lines := []string{
-		"A is at 10606,13707",
-		"B is +17,-161 from A",
-		"C is -91,+60 from D",
-		"E is at 10379,13888",
-		"G is +0,-0 from H",
-		"SHOVEL is between F and C",
-		"F is at 9960,13817",
-		"D is between E and B",
-	}
 	st := SymbolTable{}
-	for _, line := range lines {
+	for _, line := range INSTRUCTIONS {
 		sym, expr := ParseOneLine(line)
 		st[sym] = expr
 	}
 	assert.Equal(t, Point{10185, 13797}, st["SHOVEL"].Evaluate(st).p)
-
 }
